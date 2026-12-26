@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://740.knamehq.info/sitemap.xml
