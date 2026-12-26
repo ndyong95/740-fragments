@@ -1932,3 +1932,101 @@ body {
   z-index: 80;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
 }
+
+/* ==================== 모바일 전용: 웹툰 컷(가림 0%) + 아래 말풍선 스택 ==================== */
+.webtoon-panel {
+  position: relative;
+}
+
+@media (max-width: 640px) {
+  .scene-art-box {
+    aspect-ratio: 16 / 9 !important;
+    min-height: 0 !important;
+  }
+
+  .panel-gradient-scrim {
+    opacity: 0.28;
+  }
+
+  .dialogue-area {
+    position: static;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 10px 10px;
+    pointer-events: auto;
+    background: linear-gradient(180deg, rgba(16, 19, 28, 0.96) 0%, rgba(19, 22, 32, 0.92) 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .dialogue-area:empty {
+    display: none;
+    padding: 0;
+  }
+
+  .bubble-stack-right {
+    position: static;
+    inset: auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .dialogue-area .speech-bubble,
+  .bubble-stack-right .speech-bubble,
+  .dialogue-area .speech-bubble.is-caption,
+  .dialogue-area .speech-bubble.pos-top-left,
+  .dialogue-area .speech-bubble.pos-top-right,
+  .dialogue-area .speech-bubble.pos-mid-left,
+  .dialogue-area .speech-bubble.pos-mid-right,
+  .dialogue-area .speech-bubble.pos-bottom-left,
+  .dialogue-area .speech-bubble.pos-bottom-right {
+    position: relative;
+    inset: auto;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
+    transform: none;
+    width: auto;
+    max-width: 92%;
+    padding: 10px 13px;
+    border-radius: 14px;
+    align-self: flex-start;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+  }
+
+  .dialogue-area .speech-bubble.is-caption,
+  .dialogue-area .speech-bubble.stack-me {
+    align-self: flex-end;
+    max-width: 94%;
+  }
+
+  /* 모바일 스택에서는 말풍선 꼬리표 숨김(깔끔한 메신저·웹툰 스크립트 톤) */
+  .dialogue-area .speech-bubble::before,
+  .dialogue-area .speech-bubble::after {
+    display: none !important;
+  }
+
+  .dialogue-area .speech-speaker {
+    font-size: 11px;
+    margin-bottom: 3px;
+  }
+
+  .dialogue-area .speech-text {
+    font-size: 13.5px;
+    line-height: 1.52;
+  }
+
+  /* 모바일 상단 바 여유 공간 확보 */
+  .hud-btn {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+  .hud-stage,
+  .hud-clock {
+    font-size: 11px;
+  }
+}
