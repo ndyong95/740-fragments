@@ -63,7 +63,7 @@
           s3_loop: 'Stage 3 · 대합실 & 게시판',
           s3_loop_end: 'Stage 3 · 승강장 끝',
           s3_loop_bench: 'Stage 3 · 대합실 벤치',
-          s3_loop_gate: 'Stage 3 · 개찰구 게시판',
+          s3_loop_gate: 'Stage 3 · 대합실 게시판',
           s3_calc: 'Stage 3 · 개찰구 노선도',
           s3_locker: 'Stage 3 · 07번 보관함',
           s3_ending: 'Stage 3 · 07번 보관함',
@@ -331,12 +331,12 @@
           locations: {
             end: '승강장 끝',
             bench: '대합실 벤치',
-            gate: '개찰구'
+            gate: '벽면 게시판'
           },
           zoneHint: {
             end: '안내 방송 뒤로 열쇠 소리가 들렸어… 승강장 기둥 쪽을 직접 눌러 살펴보자.',
             bench: '대합실 벤치를 직접 눌러 놓친 단서가 있는지 확인하자.',
-            gate: '개찰구 유리 게시판을 직접 눌러보자.'
+            gate: '대합실 벽면 게시판을 직접 눌러 살펴보자.'
           },
           progressLabel: '발견한 단서',
           endFound: '승강장 기둥의 메모! "진실을 찾는 아이들에게. 보관함 암호는 내가 가장 사랑한 시간." (열쇠 소리도 이 근처에서 났어.)',
@@ -360,7 +360,7 @@
             {
               sceneGuide: '[웹툰 컷 3-2B] 승강장 끝 기둥에 작은 메모가 붙어 있다. "진실을 찾는 아이들에게. 보관함 비밀번호는 하은이가 가장 사랑한 시간."',
               speaker: 'taewoo',
-              dialogue: '열쇠 꾸러미 소리가 벤치 쪽에서 개찰구 쪽으로 이어졌어! 보관함 번호와 비밀번호 단서가 분명 거기에 있을 거야.'
+              dialogue: '열쇠 꾸러미 소리가 벤치 쪽에서 벽면 게시판 쪽으로 이어졌어! 보관함 번호와 비밀번호 단서가 분명 거기에 있을 거야.'
             }
           ],
           bench: [
@@ -377,11 +377,11 @@
           ],
           gate: [
             {
-              sceneGuide: '[웹툰 컷 3-4A] 개찰구 옆 게시판. 빛바랜 학교 축제 포스터가 붙어 있다.',
+              sceneGuide: '[웹툰 컷 3-4A] 대합실 벽면 게시판. 빛바랜 학교 축제 포스터가 붙어 있다.',
               posterTitle: '청운고 가을 미술제 안내',
               posterBody: '전시 작품: 서하은 〈7시 40분의 승강장〉 / 개장: 저녁 7시',
               speaker: 'me',
-              dialogue: '개찰구 게시판에 우리 학교 축제 포스터가 붙어 있어. 한 번 더 유심히 살펴볼까?'
+              dialogue: '대합실 게시판에 우리 학교 축제 포스터가 붙어 있어. 한 번 더 유심히 살펴볼까?'
             },
             {
               sceneGuide: '[웹툰 컷 3-4B] 안개가 걷히며 게시판 포스터의 글자가 다르게 보인다! 유독 진하게 덧칠된 숫자 [7]과 [0]이 눈에 띈다.',
@@ -504,7 +504,7 @@
           s3_loop: 'Stage 3 · Waiting Hall',
           s3_loop_end: 'Stage 3 · Platform End',
           s3_loop_bench: 'Stage 3 · Waiting Bench',
-          s3_loop_gate: 'Stage 3 · Ticket Gate',
+          s3_loop_gate: 'Stage 3 · Notice Board',
           s3_calc: 'Stage 3 · Station Map',
           s3_locker: 'Stage 3 · Locker #07',
           s3_ending: 'Stage 3 · Locker #07',
@@ -769,12 +769,12 @@
           locations: {
             end: 'Platform End',
             bench: 'Waiting Bench',
-            gate: 'Ticket Gate'
+            gate: 'Notice Board'
           },
           zoneHint: {
             end: 'Keys jingled behind the announcement… tap the platform pillar to check.',
             bench: 'Tap around the waiting bench to look for anything left behind.',
-            gate: 'Tap the glass notice board by the ticket gate.'
+            gate: 'Tap the notice board on the waiting hall wall.'
           },
           progressLabel: 'Clues Found',
           endFound: 'A note on the pillar! "To those seeking the truth. The locker code is the time I cherished most."',
@@ -798,7 +798,7 @@
             {
               sceneGuide: '[Webtoon Panel 3-2B] A small note taped to the pillar: "To those seeking the truth. The code is Haeun\'s cherished time."',
               speaker: 'taewoo',
-              dialogue: 'The jingling keys led from the bench toward the ticket gate! The locker number must be there.'
+              dialogue: 'The jingling keys led from the bench toward the notice board! The locker number must be there.'
             }
           ],
           bench: [
@@ -815,7 +815,7 @@
           ],
           gate: [
             {
-              sceneGuide: '[Webtoon Panel 3-4A] Ticket gate bulletin board with a faded school festival poster.',
+              sceneGuide: '[Webtoon Panel 3-4A] Waiting hall notice board with a faded school festival poster.',
               posterTitle: 'Cheongun Art Festival',
               posterBody: 'Featured: Haeun Seo <Platform at 7:40> / Opens 7 PM',
               speaker: 'me',
