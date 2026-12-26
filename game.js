@@ -272,10 +272,14 @@
       imgEl.onload = function () {
         imgEl.classList.remove('hidden');
         artBox.classList.add('has-media');
+        const zoomBtn = $('btnZoomScene');
+        if (zoomBtn) zoomBtn.classList.remove('hidden');
       };
       imgEl.onerror = function () {
         imgEl.classList.add('hidden');
         artBox.classList.remove('has-media');
+        const zoomBtn = $('btnZoomScene');
+        if (zoomBtn) zoomBtn.classList.add('hidden');
       };
       imgEl.src = imgSrc;
     }
@@ -288,6 +292,8 @@
       vidEl.onloadeddata = function () {
         vidEl.classList.remove('hidden');
         artBox.classList.add('has-media');
+        const zoomBtn = $('btnZoomScene');
+        if (zoomBtn) zoomBtn.classList.add('hidden');
         if (global.SoundManager) global.SoundManager.registerVideo(vidEl);
         vidEl.play().catch(function () {});
       };
@@ -2214,6 +2220,19 @@
     $('btnClosePhoto').addEventListener('click', function () {
       $('photoModal').classList.add('hidden');
     });
+
+    if ($('btnZoomScene')) {
+      $('btnZoomScene').addEventListener('click', function (e) {
+        e.stopPropagation();
+        const imgEl = $('sceneBgImg');
+        if (!imgEl || imgEl.classList.contains('hidden') || !imgEl.getAttribute('src')) return;
+        SFX.click();
+        const title = $('panelStageTag') ? $('panelStageTag').textContent : '';
+        openPhotoModal(title, imgEl.getAttribute('src'));
+        const lbl = $('photoModalLabel');
+        if (lbl) lbl.textContent = title || (state.lang === 'en' ? 'Scene Image' : '장면 확대');
+      });
+    }
 
     document.querySelector('#photoModal .modal-backdrop').addEventListener('click', function () {
       $('photoModal').classList.add('hidden');
