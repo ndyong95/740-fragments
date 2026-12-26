@@ -2072,3 +2072,23 @@ body {
   height: auto;
   touch-action: pinch-zoom pan-x pan-y;
 }
+
+/* 퀴즈(핫스팟 조사 모드) 중에는 확대 돋보기 버튼 숨김 + 배너 겹침 방지 */
+.scene-art-box.is-inspect .scene-zoom-btn {
+  display: none !important;
+}
+
+@media (max-width: 640px) {
+  .scene-art-box.is-inspect .incut-location {
+    display: none;
+  }
+  .scene-art-box.is-inspect .inspect-banner {
+    top: 8px;
+    padding: 5px 12px;
+    font-size: 11.5px;
+    white-space: nowrap;
+    max-width: 94%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
