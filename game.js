@@ -46,7 +46,7 @@
     s2_escape:   { img: 'assets/images/cut_2_4.webp' },
     s3_intro:    { img: 'assets/images/cut_3_1.webp' },
     s3_calc:     { img: 'assets/images/cut_3_1.webp' },
-    s3_locker:   { img: 'assets/images/cut_3_3.webp' },
+    s3_locker:   { img: 'assets/images/cut_3_3_closed.webp' },
     s3_ending:   { img: 'assets/images/cut_3_3.webp', video: 'assets/videos/vid_3_usb.mp4' },
     s3_finale:   { img: 'assets/images/cut_3_4.webp', video: 'assets/videos/vid_3_ending.mp4' }
   };
