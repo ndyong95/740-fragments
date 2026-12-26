@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#131620" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="7시 40분의 조각들" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="7시 40분의 조각들 — 미술부 사건파일 EP.01" />
+  <meta property="og:description" content="사라진 그림과 멈춘 시간, 진실을 향한 30분의 감성 청춘 추리 어드벤처" />
+  <meta property="og:image" content="assets/images/cut_3_4.webp" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png" />
+  <title>7시 40분의 조각들 — 미술부 사건파일 EP.01</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- 미니멀 투명 상단 HUD -->
+    <header class="top-bar">
+      <div class="top-left">
+        <span id="stageBadge" class="hud-stage">EP.01</span>
+        <span class="hud-dot">·</span>
+        <span id="clockBadge" class="hud-clock">18:30</span>
+      </div>
+      <div class="top-right">
+        <button id="btnLog" class="hud-btn hidden" type="button">
+          <svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span class="btn-text" data-i18n="ui.dialogueLog">대화 기록</span>
+        </button>
+        <button id="btnNotebook" class="hud-btn hidden" type="button">
+          <svg class="hud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span class="btn-text" data-i18n="ui.clueNotebook">단서 수첩</span>
+          <span id="clueCount" class="hud-count">0</span>
+        </button>
+        <button id="btnSound" class="hud-btn hud-icon-only" type="button" title="SFX" aria-label="Sound">
+          <span id="soundGlyph">🔊</span>
+        </button>
+        <button id="btnLang" class="hud-btn hud-lang" type="button">EN</button>
+      </div>
+    </header>
+
+    <!-- 타이틀 / 10초 훅 진입 화면 -->
+    <main id="screenTitle" class="screen screen-title">
+      <div class="title-card">
+        <div class="series-pill" data-i18n="meta.seriesTag">미술부 사건파일 · EP.01</div>
+        <div class="title-illustration" id="titleArtBox">
+          <img id="titleBgImg" class="title-bg-img hidden" src="assets/images/cut_3_4.webp" alt="" />
+          <div class="title-art-content">
+            <div class="title-clock-art">07:40</div>
+            <p id="titleArtCaption" class="title-art-caption">[웹툰 타이틀 컷 자리] 노을빛과 보슬비가 내리는 기차역 승강장, 파란 아크릴 물감으로 그린 그림 한 점</p>
+          </div>
+        </div>
+        <h1 class="game-title" data-i18n="meta.gameTitle">7시 40분의 조각들</h1>
+        <p class="game-subtitle" data-i18n="meta.subtitle">사라진 그림과 멈춘 시간, 진실을 향한 30분의 추적</p>
+        <button id="btnStartGame" class="primary-btn pulse-soft" type="button" data-i18n="meta.startBtn">
+          사건 추적 시작하기
+        </button>
+      </div>
+    </main>
+
+    <!-- 메인 플레이 화면 -->
+    <main id="screenGame" class="screen screen-game hidden">
+      <!-- 풀블리드 웹툰 컷 패널 (이미지 안쪽 인-컷 장소 캡션 + 진짜 웹툰 말풍선) -->
+      <section id="scenePanel" class="webtoon-panel">
+        <div id="sceneArtBox" class="scene-art-box">
+          <img id="sceneBgImg" class="scene-bg-img hidden" alt="" />
+          <video id="sceneBgVideo" class="scene-bg-video hidden" playsinline webkit-playsinline></video>
+          <div id="panelStageTag" class="incut-location">Stage 1 · 미술실</div>
+          <div id="sceneGuideText" class="scene-guide-text"></div>
+          <div class="panel-gradient-scrim"></div>
+          <!-- 정전 / 헤드라이트 연출 오버레이 -->
+          <div id="sceneOverlay" class="scene-overlay hidden"></div>
+          <!-- 이미지 위 여백에 얹히는 컴팩트 웹툰 말풍선 영역 -->
+          <div id="dialogueArea" class="dialogue-area"></div>
+        </div>
+      </section>
+
+      <!-- 인터랙티브 HTML 단서 UI 영역 (단톡방, 영수증, 자물쇠, CCTV, 전광판 등) -->
+      <section id="clueStageArea" class="clue-stage-area hidden"></section>
+
+      <!-- 선택지 / 퍼즐 입력 / 힌트 영역 -->
+      <section id="interactionArea" class="interaction-area"></section>
+    </main>
+
+    <!-- 스테이지 전환 카드 화면 -->
+    <main id="screenTransition" class="screen screen-transition hidden">
+      <div class="transition-card">
+        <div class="transition-eyebrow" id="transEyebrow">NEXT STAGE</div>
+        <div id="transArtWrap" class="transition-art-wrap hidden">
+          <img id="transBgImg" class="transition-art-img" alt="" />
+        </div>
+        <h2 class="transition-title" id="transTitle"></h2>
+        <p class="transition-desc" id="transDesc"></p>
+        <button id="btnTransGo" class="primary-btn" type="button"></button>
+      </div>
+    </main>
+
+    <!-- 엔딩 추리 등급 카드 & Episode 1 완료 화면 -->
+    <main id="screenResult" class="screen screen-result hidden">
+      <div class="result-card">
+        <div class="series-pill" data-i18n="result.episodeBadge">「미술부 사건파일」 Episode 1 완료</div>
+        <h2 class="result-title" data-i18n="result.title">사건 해결 완료!</h2>
+
+        <!-- 웹툰풍 추리 등급 카드 프리뷰 -->
+        <div class="rank-card-preview">
+          <div class="rank-card-header">
+            <span data-i18n="meta.gameTitle">7시 40분의 조각들</span>
+            <span class="rank-time-stamp">07:41</span>
+          </div>
+          <div class="rank-badge-wrap">
+            <div class="rank-label" data-i18n="result.rankLabel">탐정 등급</div>
+            <div id="resRank" class="rank-grade">S</div>
+          </div>
+          <div class="rank-stats">
+            <div class="stat-item">
+              <span class="stat-label" data-i18n="result.timeLabel">클리어 시간</span>
+              <strong id="resTime">00:00</strong>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label" data-i18n="result.hintLabel">힌트 사용</span>
+              <strong id="resHints">0회</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="result-actions">
+          <button id="btnSaveCard" class="primary-btn" type="button" data-i18n="result.saveCardBtn">
+            결과 카드 이미지 저장 (PNG)
+          </button>
+          <button id="btnShareText" class="secondary-btn" type="button" data-i18n="result.shareBtn">
+            결과 텍스트 복사하기
+          </button>
+        </div>
+
+        <!-- 시리즈화: 다음 사건 예고 -->
+        <div class="next-episode-box">
+          <div class="next-ep-title" data-i18n="result.nextEpisodeTitle">NEXT EPISODE 예고 · 「오후 4시 15분의 악보」</div>
+          <p class="next-ep-desc" data-i18n="result.nextEpisodeDesc">음악실 폐쇄 직전 사라진 콩쿠르 자작곡 악보. 다음 사건에서 다시 만나요!</p>
+        </div>
+
+        <button id="btnReplay" class="ghost-btn" type="button" data-i18n="result.replayBtn">처음부터 다시 플레이</button>
+      </div>
+    </main>
+
+    <!-- 단서 수첩 모달 -->
+    <div id="notebookModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 data-i18n="ui.clueNotebook">단서 수첩</h3>
+          <button id="btnCloseNotebook" class="icon-btn" type="button" data-i18n="ui.close">닫기</button>
+        </div>
+        <div id="notebookList" class="notebook-list"></div>
+      </div>
+    </div>
+
+    <!-- 대화 기록(Log) 모달 -->
+    <div id="logModal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h3 data-i18n="ui.dialogueLogTitle">대화 기록</h3>
+          <button id="btnCloseLog" class="icon-btn" type="button" data-i18n="ui.close">닫기</button>
+        </div>
+        <div id="logList" class="log-list"></div>
+      </div>
+    </div>
+
+    <!-- 단톡방 첨부 사진 확대 모달 -->
+    <div id="photoModal" class="modal photo-modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop"></div>
+      <div class="photo-modal-box">
+        <div class="photo-modal-head">
+          <span id="photoModalLabel">17:50 · 기록 사진</span>
+          <button id="btnClosePhoto" class="icon-btn" type="button" data-i18n="ui.close">닫기</button>
+        </div>
+        <div id="photoModalBody" class="photo-modal-body"></div>
+      </div>
+    </div>
+
+    <!-- 토스트 알림 -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- 결과 카드 PNG 생성용 숨겨진 캔버스 -->
+    <canvas id="rankCanvas" width="900" height="520" class="hidden"></canvas>
+  </div>
+
+  <script src="soundManager.js"></script>
+  <script src="adAdapter.js"></script>
+  <script src="lang.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

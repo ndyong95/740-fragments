@@ -1,0 +1,6 @@
+# 개발/최적화 스크립트 제외
+scripts/
+*.py
+__pycache__/
+.DS_Store
+Thumbs.db
