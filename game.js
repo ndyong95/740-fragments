@@ -432,6 +432,13 @@
     }
 
     renderScene();
+    try {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    } catch (_) {
+      window.scrollTo(0, 0);
+    }
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
   }
 
   // Stage 3 공간 순환 루프 방문 처리
@@ -1725,6 +1732,7 @@
           state.errorText = '';
           if (key === 'end') SFX.keys(0.45);
           renderScene();
+          window.scrollTo(0, 0);
         });
         nav.appendChild(b);
       });
@@ -1770,6 +1778,7 @@
             SFX.keys(0.55);
           }
           renderScene();
+          window.scrollTo(0, 0);
         });
         interArea.appendChild(walkBtn);
       }
