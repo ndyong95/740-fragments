@@ -423,11 +423,12 @@ body {
 /* ==================== 풀블리드 웹툰 컷 패널 ==================== */
 .webtoon-panel {
   position: relative;
-  border-radius: 12px;
+  border-radius: 3px;
   overflow: hidden;
-  border: 1px solid var(--line-subtle);
-  box-shadow: var(--shadow-cinema);
+  border: 2.5px solid #090b10;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(247, 243, 235, 0.14);
   background: #0d1018;
+  margin-bottom: 6px;
 }
 
 .scene-art-box {
@@ -466,6 +467,39 @@ body {
   height: 100%;
   object-fit: cover;
   z-index: 0;
+}
+
+.scene-bg-img {
+  transition: transform 0.35s ease;
+  will-change: transform;
+}
+
+/* ==================== 가상 멀티 컷 (CSS 크롭·확대 — .scene-bg-img 전용) ==================== */
+.scene-art-box[data-scene="s1_hook"] .scene-bg-img    { transform-origin: 50% 50%; transform: scale(1); }
+.scene-art-box[data-scene="s1_chat"] .scene-bg-img    { transform-origin: 48% 66%; transform: scale(1.18); }
+.scene-art-box[data-scene="s1_ally"] .scene-bg-img    { transform-origin: 30% 28%; transform: scale(1.30); }
+.scene-art-box[data-scene="s1_lock"] .scene-bg-img    { transform-origin: 50% 50%; transform: scale(1); }
+.scene-art-box[data-scene="s1_clear"] .scene-bg-img   { transform-origin: 50% 56%; transform: scale(1.24); }
+
+.scene-art-box[data-scene="s2_arrive"] .scene-bg-img   { transform-origin: 50% 50%; transform: scale(1); }
+.scene-art-box[data-scene="s2_blackout"] .scene-bg-img { transform-origin: 36% 48%; transform: scale(1.10); }
+.scene-art-box[data-scene="s2_bag_empty"] .scene-bg-img{ transform-origin: 50% 50%; transform: scale(1); }
+.scene-art-box[data-scene="s2_receipt"] .scene-bg-img  { transform-origin: 22% 52%; transform: scale(1.28); }
+.scene-art-box[data-scene="s2_kiosk"] .scene-bg-img    { transform-origin: 40% 42%; transform: scale(1.18); }
+.scene-art-box[data-scene="s2_cctv"] .scene-bg-img     { transform-origin: 20% 44%; transform: scale(1.34); }
+.scene-art-box[data-scene="s2_confront"] .scene-bg-img { transform-origin: 34% 46%; transform: scale(1.22); }
+.scene-art-box[data-scene="s2_escape"] .scene-bg-img   { transform-origin: 50% 50%; transform: scale(1); }
+
+.scene-art-box[data-scene="s3_intro"] .scene-bg-img    { transform-origin: 50% 50%; transform: scale(1); }
+.scene-art-box[data-scene="s3_calc"] .scene-bg-img     { transform-origin: 32% 50%; transform: scale(1.20); }
+.scene-art-box[data-scene="s3_locker"] .scene-bg-img   { transform-origin: 50% 50%; transform: scale(1); }
+.scene-art-box[data-scene="s3_ending"] .scene-bg-img   { transform-origin: 50% 62%; transform: scale(1.16); }
+.scene-art-box[data-scene="s3_finale"] .scene-bg-img   { transform-origin: 50% 50%; transform: scale(1); }
+
+/* [필수 안전 규칙] 핫스팟 직접 클릭 조사 모드에서는 실측 좌표 보존을 위해 원본 풀샷 고정 */
+.scene-art-box.is-inspect .scene-bg-img {
+  transform: none !important;
+  transition: none !important;
 }
 
 /* 인-컷 좌측 상단 반투명 장소 자막 */
@@ -591,11 +625,90 @@ body {
 }
 
 .speech-bubble.is-react {
-  border-color: var(--danger);
+  border: 2.5px solid var(--danger);
+  box-shadow: 3px 3px 0 rgba(201, 75, 59, 0.45);
+  animation: bubbleShake 0.34s ease;
+}
+
+@keyframes bubbleShake {
+  0% { transform: translateX(0); }
+  20% { transform: translateX(-4px) rotate(-0.8deg); }
+  45% { transform: translateX(4px) rotate(0.8deg); }
+  70% { transform: translateX(-2px); }
+  100% { transform: translateX(0); }
 }
 
 .speech-bubble.is-caption.is-react {
-  border-color: rgba(226, 125, 107, 0.55);
+  border: 2px solid #e27d6b;
+  box-shadow: 3px 3px 0 rgba(226, 125, 107, 0.35);
+}
+
+/* 다중 말풍선 순차 팝업 (시차 약 0.28s, blackout-delayed 제외) */
+.bubble-stack-right .speech-bubble:not(.no-anim):not(.blackout-delayed),
+.dialogue-area .speech-bubble.seq-pop:not(.no-anim):not(.blackout-delayed) {
+  animation: bubblePop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+.bubble-stack-right .speech-bubble:nth-child(2):not(.no-anim):not(.blackout-delayed),
+.dialogue-area .speech-bubble.seq-delay-1:not(.no-anim):not(.blackout-delayed) {
+  animation-delay: 0.28s;
+}
+
+.bubble-stack-right .speech-bubble:nth-child(3):not(.no-anim):not(.blackout-delayed),
+.dialogue-area .speech-bubble.seq-delay-2:not(.no-anim):not(.blackout-delayed) {
+  animation-delay: 0.56s;
+}
+
+/* ==================== 웹툰 효과음(의성어) 오버레이 ==================== */
+.webtoon-sfx-pop {
+  position: absolute;
+  z-index: 7;
+  pointer-events: none;
+  font-family: 'Pretendard', sans-serif;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: #fff6de;
+  user-select: none;
+  white-space: nowrap;
+  -webkit-text-stroke: 2.5px #10131c;
+  paint-order: stroke fill;
+  text-shadow: 3px 4px 0 #10131c, 0 0 18px rgba(230, 179, 90, 0.45);
+  animation: sfxPopFade 1.25s cubic-bezier(0.18, 0.9, 0.28, 1.2) forwards;
+}
+
+.webtoon-sfx-pop.sfx-soft {
+  font-size: clamp(22px, 4.6vw, 34px);
+  color: #dce9ff;
+  text-shadow: 2px 3px 0 #10131c, 0 0 16px rgba(154, 198, 255, 0.55);
+}
+
+.webtoon-sfx-pop.sfx-impact {
+  font-size: clamp(32px, 7.2vw, 54px);
+  color: #ffde7a;
+  -webkit-text-stroke: 3px #10131c;
+  text-shadow: 4px 5px 0 #8a2319, 0 0 24px rgba(255, 196, 86, 0.65);
+}
+
+.webtoon-sfx-pop.sfx-lock {
+  font-size: clamp(28px, 6vw, 44px);
+  color: #f7f3eb;
+  text-shadow: 3px 4px 0 #10131c, 0 0 18px rgba(125, 226, 184, 0.55);
+}
+
+.webtoon-sfx-pop.sfx-board {
+  font-size: clamp(28px, 5.8vw, 42px);
+  color: #ffe28a;
+  text-shadow: 3px 4px 0 #10131c, 0 0 22px rgba(230, 179, 90, 0.72);
+}
+
+@keyframes sfxPopFade {
+  0%   { opacity: 0; transform: var(--sfx-tilt, rotate(-8deg)) scale(0.55); }
+  18%  { opacity: 1; transform: var(--sfx-tilt, rotate(-8deg)) scale(1.16); }
+  34%  { opacity: 1; transform: var(--sfx-tilt, rotate(-8deg)) scale(1.0); }
+  72%  { opacity: 1; transform: var(--sfx-tilt, rotate(-8deg)) scale(1.02) translateY(-2px); }
+  100% { opacity: 0; transform: var(--sfx-tilt, rotate(-8deg)) scale(0.96) translateY(-10px); }
 }
 
 .speech-bubble.villain {
@@ -1953,11 +2066,11 @@ body {
     inset: auto;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 12px 10px 10px;
+    gap: 9px;
+    padding: 12px 10px 12px;
     pointer-events: auto;
-    background: linear-gradient(180deg, rgba(16, 19, 28, 0.96) 0%, rgba(19, 22, 32, 0.92) 100%);
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background: #141824;
+    border-top: 2.5px solid #090b10;
   }
 
   .dialogue-area:empty {
@@ -1971,12 +2084,12 @@ body {
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 9px;
   }
 
+  /* 모바일 만화 대사칸: 일반 대사 / 내레이션 캡션 / 반응·강조 명확히 구분 */
   .dialogue-area .speech-bubble,
   .bubble-stack-right .speech-bubble,
-  .dialogue-area .speech-bubble.is-caption,
   .dialogue-area .speech-bubble.pos-top-left,
   .dialogue-area .speech-bubble.pos-top-right,
   .dialogue-area .speech-bubble.pos-mid-left,
@@ -1993,15 +2106,33 @@ body {
     width: auto;
     max-width: 92%;
     padding: 10px 13px;
-    border-radius: 14px;
+    border-radius: 10px 10px 10px 2px;
+    border: 2px solid #0f131d;
     align-self: flex-start;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
   }
 
   .dialogue-area .speech-bubble.is-caption,
   .dialogue-area .speech-bubble.stack-me {
     align-self: flex-end;
     max-width: 94%;
+    border-radius: 2px;
+    border: 1.5px solid rgba(230, 179, 90, 0.52);
+    border-left: 4px solid var(--accent);
+    background: rgba(11, 14, 22, 0.94);
+    box-shadow: 2px 3px 0 rgba(0, 0, 0, 0.65);
+  }
+
+  .dialogue-area .speech-bubble.is-react {
+    border: 2.5px solid #e27d6b;
+    box-shadow: 3px 3px 0 rgba(201, 75, 59, 0.55);
+    animation: bubbleShake 0.34s ease;
+  }
+
+  .dialogue-area .speech-bubble.is-caption.is-react {
+    border: 2px solid #e27d6b;
+    border-left: 4px solid #e27d6b;
+    box-shadow: 3px 3px 0 rgba(201, 75, 59, 0.45);
   }
 
   /* 모바일 스택에서는 말풍선 꼬리표 숨김(깔끔한 메신저·웹툰 스크립트 톤) */

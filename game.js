@@ -103,6 +103,9 @@
     // 정전 연출 타이머 & 대사 지연 표시 여부
     blackoutTimers: [],
     blackoutTextReady: false,
+    // 웹툰 효과음(의성어) 오버레이 타이머
+    sfxTimers: [],
+    finaleTimer: null,
     // 이미지 핫스팟 조사 모드 상태
     inspectActive: false,
     inspectFound: false,
@@ -322,6 +325,44 @@
     }
   }
 
+  // 웹툰 효과음(의성어) 한·영 문자열 최소 헬퍼 (lang.js 기존 대사 무변경)
+  function getSfxWord(key) {
+    const isEn = state.lang === 'en';
+    const map = {
+      jingle_soft: isEn ? 'jingle...' : '짤랑…',
+      thud: isEn ? 'THUD!' : '퍽!',
+      clink: isEn ? 'CLINK!' : '짤랑!',
+      click: isEn ? 'CLICK!' : '철컥!',
+      clack: isEn ? 'CLACK—' : '철컥—'
+    };
+    return map[key] || '';
+  }
+
+  function clearSfxOverlays() {
+    state.sfxTimers.forEach(clearTimeout);
+    state.sfxTimers = [];
+    document.querySelectorAll('.webtoon-sfx-pop').forEach(function (el) { el.remove(); });
+  }
+
+  function showWebtoonSfx(wordKey, opts) {
+    const stageArt = $('sceneArtBox');
+    if (!stageArt) return;
+    const text = getSfxWord(wordKey);
+    if (!text) return;
+    const cfg = opts || {};
+    const el = document.createElement('div');
+    el.className = 'webtoon-sfx-pop ' + (cfg.styleClass || 'sfx-soft');
+    el.textContent = text;
+    el.style.left = cfg.left || '50%';
+    el.style.top = cfg.top || '42%';
+    if (cfg.tilt) el.style.setProperty('--sfx-tilt', cfg.tilt);
+    stageArt.appendChild(el);
+    const tid = setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, cfg.durationMs || 1300);
+    state.sfxTimers.push(tid);
+  }
+
   // 스테이지별 BGM 및 빗소리 환경음 자동 동기화
   function syncStageAudio(sceneId) {
     if (!global.SoundManager) return;
@@ -375,22 +416,33 @@
     if (sceneId === 's1_ally') { addClue('blue_shoe'); SFX.clue(); }
     if (sceneId === 's1_clear') addClue('original_usb');
     if (sceneId === 's2_arrive') SFX.door();
-    // 이전 정전 타이머가 남아있으면 정리
+    // 이전 정전·엔딩·의성어 타이머 정리
     state.blackoutTimers.forEach(clearTimeout);
     state.blackoutTimers = [];
+    if (state.finaleTimer) {
+      clearTimeout(state.finaleTimer);
+      state.finaleTimer = null;
+    }
+    clearSfxOverlays();
     state.blackoutTextReady = false;
 
     if (sceneId === 's2_blackout') {
       // 소리에 온전히 집중할 수 있도록:
       // 차단기 '톡'(0.00s) -> 1차 열쇠(0.55s, 멀리 0.38) -> 충돌 '퍽!'(2.15s, 볼륨 1.0 + 파일 2.0배 증폭) -> 2차 열쇠(2.75s, 가까이 1.00 반동) -> 대사 표시(4.35s)
       state.blackoutTimers.push(setTimeout(function () {
-        if (state.sceneId === 's2_blackout') SFX.keys(0.38);
+        if (state.sceneId !== 's2_blackout') return;
+        SFX.keys(0.38);
+        showWebtoonSfx('jingle_soft', { styleClass: 'sfx-soft', left: '54%', top: '34%', tilt: 'rotate(-8deg)' });
       }, 550));
       state.blackoutTimers.push(setTimeout(function () {
-        if (state.sceneId === 's2_blackout') SFX.bump(1.0);
+        if (state.sceneId !== 's2_blackout') return;
+        SFX.bump(1.0);
+        showWebtoonSfx('thud', { styleClass: 'sfx-impact', left: '28%', top: '42%', tilt: 'rotate(-11deg)' });
       }, 2150));
       state.blackoutTimers.push(setTimeout(function () {
-        if (state.sceneId === 's2_blackout') SFX.keys(1.00);
+        if (state.sceneId !== 's2_blackout') return;
+        SFX.keys(1.00);
+        showWebtoonSfx('clink', { styleClass: 'sfx-soft', left: '34%', top: '54%', tilt: 'rotate(7deg)' });
       }, 2750));
       state.blackoutTimers.push(setTimeout(function () {
         if (state.sceneId !== 's2_blackout') return;
@@ -427,9 +479,11 @@
 
     if (sceneId === 's3_finale') {
       state.boardMoved741 = false;
-      setTimeout(function () {
+      state.finaleTimer = setTimeout(function () {
+        if (state.sceneId !== 's3_finale') return;
         state.boardMoved741 = true;
         SFX.board();
+        showWebtoonSfx('clack', { styleClass: 'sfx-board', left: '42%', top: '26%', tilt: 'rotate(-6deg)', durationMs: 1450 });
         setTimeout(function () { SFX.train(); }, 320);
         const boardTimeEl = document.getElementById('stationBoardTime');
         if (boardTimeEl) {
@@ -442,6 +496,11 @@
     }
 
     renderScene();
+    if (sceneId === 's1_clear') {
+      showWebtoonSfx('click', { styleClass: 'sfx-lock', left: '40%', top: '38%', tilt: 'rotate(-9deg)' });
+    } else if (sceneId === 's3_ending') {
+      showWebtoonSfx('click', { styleClass: 'sfx-lock', left: '42%', top: '34%', tilt: 'rotate(-7deg)' });
+    }
     try {
       window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
     } catch (_) {
@@ -879,9 +938,11 @@
     const dialogueArea = $('dialogueArea');
     const interArea = $('interactionArea');
 
-    // 이전 조사 모드 동적 요소 정리
+    // 이전 조사 모드 동적 요소 및 의성어 정리
+    clearSfxOverlays();
     stageArt.querySelectorAll('.inspect-banner, .hotspot-layer').forEach(function (el) { el.remove(); });
     stageArt.classList.remove('is-inspect');
+    stageArt.setAttribute('data-scene', state.sceneId);
 
     const hadMedia = stageArt.classList.contains('has-media');
     stageArt.className = 'scene-art-box' +
@@ -1143,10 +1204,16 @@
       const d = t('stage2.arrive');
       updateTopBar('19:00');
       guideEl.textContent = d.sceneGuide;
-      // cut_2_2.webp: 한지민(중앙·우상단 여백) -> 정우진(좌상단) -> 나(우하단 캡션) 순서로 세 사람 얼굴을 가리지 않게 배치
-      dialogueArea.appendChild(createBubble(d.speaker0, d.dialogue0, { pos: 'top-right', tail: 'bottom-left' }));
-      dialogueArea.appendChild(createBubble(d.speaker, d.dialogue, { isVillain: true, pos: 'top-left', tail: 'bottom-left' }));
-      dialogueArea.appendChild(createBubble(d.speaker2, d.dialogue2, { pos: 'bottom-right', isCaption: true }));
+      // cut_2_2.webp: 한지민(중앙·우상단 여백) -> 정우진(좌상단) -> 나(우하단 캡션) 순서로 세 사람 얼굴을 가리지 않게 배치 (순차 팝업)
+      const bArr0 = createBubble(d.speaker0, d.dialogue0, { pos: 'top-right', tail: 'bottom-left' });
+      const bArr1 = createBubble(d.speaker, d.dialogue, { isVillain: true, pos: 'top-left', tail: 'bottom-left' });
+      const bArr2 = createBubble(d.speaker2, d.dialogue2, { pos: 'bottom-right', isCaption: true });
+      bArr0.classList.add('seq-pop');
+      bArr1.classList.add('seq-pop', 'seq-delay-1');
+      bArr2.classList.add('seq-pop', 'seq-delay-2');
+      dialogueArea.appendChild(bArr0);
+      dialogueArea.appendChild(bArr1);
+      dialogueArea.appendChild(bArr2);
       recordDialogue('s2_arrive_0', d.speaker0, 'stage2.arrive.dialogue0', 2);
       recordDialogue('s2_arrive_1', d.speaker, 'stage2.arrive.dialogue', 2);
       recordDialogue('s2_arrive_2', d.speaker2, 'stage2.arrive.dialogue2', 2);
@@ -1185,9 +1252,13 @@
       updateTopBar('19:25');
       guideEl.textContent = d.sceneGuide;
 
-      // cut_2_3_bag.webp: 위->아래 읽기 순서(김태우 도난 발견 & 송도현 의심 top-left -> 송도현 해명 bottom-right)
-      dialogueArea.appendChild(createBubble(d.speaker, d.dialogue, { pos: 'top-left', tail: 'none' }));
-      dialogueArea.appendChild(createBubble(d.speaker2, d.dialogue2, { pos: 'bottom-right', tail: 'none' }));
+      // cut_2_3_bag.webp: 위->아래 읽기 순서(김태우 도난 발견 & 송도현 의심 top-left -> 송도현 해명 bottom-right, 순차 팝업)
+      const bBag1 = createBubble(d.speaker, d.dialogue, { pos: 'top-left', tail: 'none' });
+      const bBag2 = createBubble(d.speaker2, d.dialogue2, { pos: 'bottom-right', tail: 'none' });
+      bBag1.classList.add('seq-pop');
+      bBag2.classList.add('seq-pop', 'seq-delay-1');
+      dialogueArea.appendChild(bBag1);
+      dialogueArea.appendChild(bBag2);
       recordDialogue('s2_blackout_1', d.speaker, 'stage2.bagEmpty.dialogue', 2);
       recordDialogue('s2_blackout_2', d.speaker2, 'stage2.bagEmpty.dialogue2', 2);
 
@@ -1570,10 +1641,16 @@
       const d = t('stage2.escape');
       updateTopBar('19:30');
       guideEl.textContent = d.sceneGuide;
-      // cut_2_4.webp: 정우진(우측 뒤 도주) -> 태우(좌하단 탄식) -> 송도현(우하단 바톤 터치)
-      dialogueArea.appendChild(createBubble(d.speaker, d.dialogue, { isVillain: true, pos: 'top-right', tail: 'none' }));
-      dialogueArea.appendChild(createBubble(d.speakerMid, d.dialogueMid, { pos: 'bottom-left', tail: 'none' }));
-      dialogueArea.appendChild(createBubble(d.speaker2, d.dialogue2, { pos: 'bottom-right', tail: 'left' }));
+      // cut_2_4.webp: 정우진(우측 뒤 도주) -> 태우(좌하단 탄식) -> 송도현(우하단 바톤 터치, 순차 팝업)
+      const bEsc1 = createBubble(d.speaker, d.dialogue, { isVillain: true, pos: 'top-right', tail: 'none' });
+      const bEsc2 = createBubble(d.speakerMid, d.dialogueMid, { pos: 'bottom-left', tail: 'none' });
+      const bEsc3 = createBubble(d.speaker2, d.dialogue2, { pos: 'bottom-right', tail: 'left' });
+      bEsc1.classList.add('seq-pop');
+      bEsc2.classList.add('seq-pop', 'seq-delay-1');
+      bEsc3.classList.add('seq-pop', 'seq-delay-2');
+      dialogueArea.appendChild(bEsc1);
+      dialogueArea.appendChild(bEsc2);
+      dialogueArea.appendChild(bEsc3);
       recordDialogue('s2_escape_1', d.speaker, 'stage2.escape.dialogue', 2);
       recordDialogue('s2_escape_mid', d.speakerMid, 'stage2.escape.dialogueMid', 2);
       recordDialogue('s2_escape_2', d.speaker2, 'stage2.escape.dialogue2', 2);
