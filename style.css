@@ -2192,6 +2192,14 @@ body {
   }
 }
 
+/* 엔딩 화면 EP.02 출시 알림 & 설문 버튼 최소 여백 */
+.next-episode-box .survey-btn {
+  display: block;
+  margin-top: 12px;
+  text-align: center;
+  text-decoration: none;
+}
+
 .scene-zoom-btn:hover,
 .scene-zoom-btn:active {
   background: rgba(230, 179, 90, 0.28);

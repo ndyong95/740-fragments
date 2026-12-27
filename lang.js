@@ -442,6 +442,7 @@
         episodeBadge: '「미술부 사건파일」 Episode 1 완료',
         nextEpisodeTitle: 'NEXT EPISODE 예고 · 「오후 4시 15분의 악보」',
         nextEpisodeDesc: '음악실 폐쇄 직전 사라진 콩쿠르 자작곡 악보. 다음 사건에서 다시 만나요!',
+        surveyBtn: 'EP.02 출시 알림 & 짧은 설문 (30초)',
         replayBtn: '처음부터 다시 플레이'
       }
     },
@@ -880,6 +881,7 @@
         episodeBadge: 'Art Club Case Files · Episode 1 Complete',
         nextEpisodeTitle: 'NEXT EPISODE · "Sheet Music of 4:15 PM"',
         nextEpisodeDesc: 'A missing competition score before the music room closes. See you in the next case!',
+        surveyBtn: 'EP.02 Alert & Quick Survey (30s)',
         replayBtn: 'Play Again from Start'
       }
     }
