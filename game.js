@@ -57,8 +57,18 @@
     s2_dohyun:   { left: 44, top: 78, width: 8,  height: 13 },   // cut_2_2_keys.webp 송도현 허리춤 열쇠 꾸러미
     s2_kiosk:    { left: 40, top: 30, width: 8.5, height: 17 }   // cut_2_3.webp 정전 중 꺼진 키오스크 화면
   };
+  function detectInitialLang() {
+    try {
+      const p = new URLSearchParams(global.location.search);
+      const q = (p.get('lang') || '').toLowerCase();
+      if (q === 'en' || q === 'ko') return q;
+    } catch (e) {}
+    const navLang = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+    return navLang.indexOf('ko') === 0 ? 'ko' : 'en';
+  }
+
   const state = {
-    lang: 'ko',
+    lang: detectInitialLang(),
     screen: 'title', // title | game | transition | result
     sceneId: 's1_hook',
     stage: 1,

@@ -2034,8 +2034,8 @@ body {
 /* ==================== 장면 이미지 확대 버튼 & 핀치 줌 지원 ==================== */
 .scene-zoom-btn {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  bottom: 10px;
+  left: 10px;
   z-index: 8;
   width: 34px;
   height: 34px;
